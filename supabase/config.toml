@@ -1,0 +1,18 @@
+## Skeleton Supabase project config. Not yet linked to a live project —
+## fill in `project_id` and run `supabase init`/`supabase link` when a real
+## backend is provisioned. See supabase/README.md for how this fits the
+## swappable data-adapter design in docs/VISION.md (Phase 3).
+
+project_id = "claude-frontend-v2"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+
+[studio]
+enabled = true
+port = 54323
