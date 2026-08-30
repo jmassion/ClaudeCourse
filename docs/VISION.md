@@ -89,16 +89,30 @@ shouldn't require touching the structure layer, and vice versa.
 ## Phase 5 — Desktop Toy Character Skill
 
 OpenAI ships a skill (`hatch-pet`, in `openai/skills`) that generates
-Codex-compatible animated desktop pets. Findings are in
-[`research/desktop-toy-skill.md`](research/desktop-toy-skill.md). Our version
-(`.claude/skills/desktop-companion/`) should:
+Codex-compatible animated desktop pets, one at a time, via a per-row AI
+image-generation + QA pipeline. Findings are in
+[`research/desktop-toy-skill.md`](research/desktop-toy-skill.md).
 
-- Keep what works: deterministic atlas assembly, per-row QA, targeted
-  re-generation of only failing rows instead of the whole sheet.
-- Refine: use our own design-system tokens/style presets instead of a fixed
-  preset list, feed animation state definitions from the game engine's own
-  entity/animation contract (so a pet is just another entity), and route
-  generation through the media pipeline instead of a bespoke `$imagegen` call.
+**Status: built, and deliberately not a copy.** `.claude/skills/desktop-companion/`
+replaces the AI-image pipeline with a procedural engine
+(`design-system/src/lib/sprites/` + `design-system/src/game/`): seeded trait
+generation, closed-form pose functions per animation state, and canvas
+rendering — all free, instant, and reproducible from a seed, with no
+external model call in the default path. Because it's plain code instead of
+generated assets, it is natively multi-instance: `design-system/src/pages/Pets/PetsPage.tsx`
+runs a whole room of independently-positioned, independently-animated,
+independently-behaving pets on one canvas, which is not something the
+one-pet-per-overlay baseline supports at all.
+
+What's kept from the baseline: identity consistency across animation states
+and small-size readability — both now enforced structurally (one trait
+object drives every pose; simple shapes by construction) rather than by
+QA-reviewing generated images.
+
+An AI-generated "skin" layer remains a legitimate future addition (Phase 4's
+media pipeline, applied as a texture over the procedural silhouette) for
+tasks that want a bespoke, non-procedural look — but it's additive, not a
+replacement for the default engine.
 
 ## Phase 6 — Interactive Video Tricks Library
 

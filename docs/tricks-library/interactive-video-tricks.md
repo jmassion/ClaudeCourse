@@ -91,6 +91,75 @@ validated as a pair, not independently.
 
 ---
 
+## Seeded procedural trait generation (instant, infinite character variety)
+
+**Effect**: an unlimited number of visually distinct characters, each
+reproducible on demand, with no waiting and no per-character generation
+cost.
+
+**Mechanism**: a deterministic PRNG (e.g. mulberry32) seeded per character,
+used to pick trait values (shape, palette, features) from small enumerated
+sets at generation time. The same seed always reproduces the same
+character; a new seed is a new character for free.
+
+**Works well when**: the visual style is simple/stylized enough to be
+described by a handful of parametrized shape choices.
+**Falls apart when**: the desired look needs painterly/photoreal detail that
+a parametrized shape set can't express — that's where an AI image "skin"
+layer belongs instead (see docs/VISION.md Phase 4/5).
+
+**Used in**: `design-system/src/lib/sprites/traits.ts`, underlying
+`.claude/skills/desktop-companion/`.
+
+---
+
+## Closed-form pose functions instead of pre-rendered animation frames
+
+**Effect**: any number of characters can be mid-animation at any phase,
+simultaneously, without pre-rendering or storing frames.
+
+**Mechanism**: express each animation state as a pure function of time
+(sums/products of sine waves for bob/squash/tilt/etc.) rather than a
+sequence of authored or generated frames. Rendering a pose is evaluating the
+function at the entity's own clock value, so per-entity phase offsets are
+free — no synchronized-animatronic look even across many identical
+characters.
+
+**Works well when**: the motion is rhythmic/cyclical (idle bob, walk cycle,
+wave, jump) and doesn't need frame-by-frame authored detail.
+**Falls apart when**: the motion is a one-off, non-cyclical performance
+(a specific scripted gesture) that a closed-form function can't capture
+naturally — that likely wants authored keyframes instead.
+
+**Used in**: `design-system/src/lib/sprites/animation.ts`.
+
+---
+
+## Independent per-entity behavior loop for "a room full of" anything
+
+**Effect**: N instances of a character type, all alive at once, each making
+its own decisions (wander, idle, react to a nearby neighbor) without one
+instance's state depending on a shared singleton.
+
+**Mechanism**: give every entity its own state (position, behavior enum,
+timers, animation clock) and run one update function per entity per frame,
+reading only that entity's state plus a read-only view of others (for
+proximity checks). Never route entity decisions through shared mutable
+state.
+
+**Works well when**: instances should feel independently alive rather than
+choreographed.
+**Falls apart when**: the desired effect specifically *is* group
+choreography (synchronized dance, flocking toward one destination) — that
+needs a shared coordination signal layered on top, not a replacement for
+independent state.
+
+**Used in**: `design-system/src/game/entity.ts` +
+`design-system/src/game/behavior.ts`, demonstrated in
+`design-system/src/pages/Pets/PetsPage.tsx`.
+
+---
+
 <!-- Add new entries above this line. Keep the format consistent so the
      scheduled review loop (docs/VISION.md Phase 7) can scan for staleness
      and redundancy. -->
